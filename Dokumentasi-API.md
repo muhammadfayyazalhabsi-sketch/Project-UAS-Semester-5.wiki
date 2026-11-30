@@ -670,4 +670,372 @@ Memperbarui data pelanggan berdasarkan ID.
 ##### Contoh permintaan
 
 ```http
-PATCH [http://127](http://127)
+PATCH [http://127.0.0.1:8000/api/customers/2](http://127.0.0.1:8000/api/customers/2)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "name": "Siti Aminah",
+  "phone": "089876543211",
+  "address": "Jl. Veteran No. 10, Palembang"
+}
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 2,
+    "name": "Siti Aminah",
+    "phone": "089876543211",
+    "address": "Jl. Veteran No. 10, Palembang",
+    "created_at": "2026-11-30T12:25:00.000000Z",
+    "updated_at": "2026-11-30T12:28:00.000000Z"
+  },
+  "message": "Berhasil Mengubah Pelanggan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila pelanggan tidak ditemukan.
+
+### 6.5 Hapus Pelanggan
+
+#### `DELETE /api/customers/{customer}`
+
+Menghapus data pelanggan berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `customer` (integer, ID pelanggan)
+
+##### Contoh permintaan
+
+```http
+DELETE [http://127.0.0.1:8000/api/customers/2](http://127.0.0.1:8000/api/customers/2)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [],
+  "message": "Berhasil Menghapus Pelanggan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila pelanggan tidak ditemukan.
+
+## 7. Transaksi Laundry
+
+### 7.1 Daftar Transaksi
+
+#### `GET /api/orders`
+
+Mengambil seluruh riwayat transaksi laundry diurutkan dari yang terbaru.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/orders](http://127.0.0.1:8000/api/orders)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": 101,
+      "invoice_code": "INV-20261130-001",
+      "customer_id": 1,
+      "service_id": 1,
+      "weight_or_qty": 3.5,
+      "total_price": 24500,
+      "status": "proses",
+      "payment_status": "lunas",
+      "notes": "Pisahkan pakaian putih",
+      "created_at": "2026-11-30T12:30:00.000000Z",
+      "updated_at": "2026-11-30T12:30:00.000000Z"
+    }
+  ],
+  "message": "Daftar Transaksi Laundry",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `401 Unauthorized` apabila token tidak valid.
+
+### 7.2 Detail Transaksi
+
+#### `GET /api/orders/{order}`
+
+Mengambil detail satu transaksi beserta relasi pelanggan dan layanan.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `order` (integer, ID transaksi)
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 101,
+    "invoice_code": "INV-20261130-001",
+    "customer": {
+      "id": 1,
+      "name": "Budi Santoso",
+      "phone": "081234567890"
+    },
+    "service": {
+      "id": 1,
+      "name": "Cuci Komplit (Cuci + Setrika)",
+      "unit": "kg",
+      "price": 7000
+    },
+    "weight_or_qty": 3.5,
+    "total_price": 24500,
+    "status": "proses",
+    "payment_status": "lunas",
+    "notes": "Pisahkan pakaian putih",
+    "created_at": "2026-11-30T12:30:00.000000Z",
+    "updated_at": "2026-11-30T12:30:00.000000Z"
+  },
+  "message": "Detail Transaksi Laundry",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID transaksi tidak ditemukan.
+
+### 7.3 Buat Transaksi Baru
+
+#### `POST /api/orders`
+
+Membuat pesanan laundry baru. Kode invoice (`invoice_code`) dan `total_price` dihitung otomatis oleh server (`weight_or_qty * service.price`).
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `customer_id` | integer | Ya | Harus terdaftar di tabel `customers` |
+| `service_id` | integer | Ya | Harus terdaftar di tabel `services` |
+| `weight_or_qty` | number | Ya | Berat (kg) atau jumlah (pcs), minimal `0.1` |
+| `payment_status` | string | Ya | Hanya `belum_bayar` atau `lunas` |
+| `notes` | string | Tidak | Catatan khusus cucian |
+
+##### Contoh permintaan
+
+```http
+POST [http://127.0.0.1:8000/api/orders](http://127.0.0.1:8000/api/orders)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "customer_id": 1,
+  "service_id": 1,
+  "weight_or_qty": 3.5,
+  "payment_status": "lunas",
+  "notes": "Pisahkan pakaian putih"
+}
+```
+
+##### Respons sukses
+
+Status: `201 Created`
+
+```json
+{
+  "data": {
+    "id": 101,
+    "invoice_code": "INV-20261130-001",
+    "customer_id": 1,
+    "service_id": 1,
+    "weight_or_qty": 3.5,
+    "total_price": 24500,
+    "status": "antrian",
+    "payment_status": "lunas",
+    "notes": "Pisahkan pakaian putih",
+    "created_at": "2026-11-30T12:30:00.000000Z",
+    "updated_at": "2026-11-30T12:30:00.000000Z"
+  },
+  "message": "Berhasil Membuat Transaksi Laundry",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `422 Unprocessable Content` apabila `customer_id` atau `service_id` tidak ditemukan atau nilai `payment_status` tidak valid.
+
+```json
+{
+  "message": "The selected customer id is invalid.",
+  "errors": {
+    "customer_id": [
+      "The selected customer id is invalid."
+    ]
+  }
+}
+```
+
+### 7.4 Ubah Status & Pembayaran Transaksi
+
+#### `PUT / PATCH /api/orders/{order}`
+
+Memperbarui status pengerjaan cucian dan status pembayaran transaksi.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `order` (integer, ID transaksi)
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `status` | string | Ya | Hanya `antrian`, `proses`, `selesai`, atau `diambil` |
+| `payment_status` | string | Ya | Hanya `belum_bayar` atau `lunas` |
+
+##### Contoh permintaan
+
+```http
+PATCH [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "status": "selesai",
+  "payment_status": "lunas"
+}
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 101,
+    "invoice_code": "INV-20261130-001",
+    "customer_id": 1,
+    "service_id": 1,
+    "weight_or_qty": 3.5,
+    "total_price": 24500,
+    "status": "selesai",
+    "payment_status": "lunas",
+    "notes": "Pisahkan pakaian putih",
+    "created_at": "2026-11-30T12:30:00.000000Z",
+    "updated_at": "2026-11-30T14:00:00.000000Z"
+  },
+  "message": "Status Transaksi Berhasil Diperbarui",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID transaksi tidak ditemukan.
+- `422 Unprocessable Content` apabila nilai `status` atau `payment_status` tidak sesuai daftar pilihan.
+
+### 7.5 Hapus Transaksi
+
+#### `DELETE /api/orders/{order}`
+
+Menghapus data transaksi laundry berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `order` (integer, ID transaksi)
+
+##### Contoh permintaan
+
+```http
+DELETE [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [],
+  "message": "Berhasil Menghapus Transaksi",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID transaksi tidak ditemukan.
+
+## Ringkasan Titik Akhir
+
+| Method | Path | Fungsi | Autentikasi |
+|---|---|---|---|
+| `POST` | `/api/register` | Registrasi akun kasir/admin | Tidak |
+| `POST` | `/api/login` | Login dan mendapatkan token | Tidak |
+| `GET` | `/api/user` | Menampilkan profil pengguna aktif | Ya |
+| `POST` | `/api/logout` | Mencabut token autentikasi | Ya |
+| `GET` | `/api/services` | Menampilkan daftar layanan laundry | Ya |
+| `GET` | `/api/services/{service}` | Menampilkan detail layanan laundry | Ya |
+| `POST` | `/api/services` | Menambahkan layanan laundry baru | Ya |
+| `PUT / PATCH` | `/api/services/{service}` | Mengubah data layanan laundry | Ya |
+| `DELETE` | `/api/services/{service}` | Menghapus layanan laundry | Ya |
+| `GET` | `/api/customers` | Menampilkan daftar pelanggan | Ya |
+| `GET` | `/api/customers/{customer}` | Menampilkan detail pelanggan | Ya |
+| `POST` | `/api/customers` | Menambahkan pelanggan baru | Ya |
+| `PUT / PATCH` | `/api/customers/{customer}` | Mengubah data pelanggan | Ya |
+| `DELETE` | `/api/customers/{customer}` | Menghapus data pelanggan | Ya |
+| `GET` | `/api/orders` | Menampilkan daftar transaksi laundry | Ya |
+| `GET` | `/api/orders/{order}` | Menampilkan detail transaksi laundry | Ya |
+| `POST` | `/api/orders` | Membuat transaksi laundry baru | Ya |
+| `PUT / PATCH` | `/api/orders/{order}` | Memperbarui status cucian & pembayaran | Ya |
+| `DELETE` | `/api/orders/{order}` | Menghapus transaksi laundry | Ya |
