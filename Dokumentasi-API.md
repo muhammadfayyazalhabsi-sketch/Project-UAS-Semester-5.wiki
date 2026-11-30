@@ -1,6 +1,6 @@
-# Dokumentasi API SanctumLab
+# Dokumentasi API Sistem Laundry
 
-Dokumentasi ini mencakup endpoint autentikasi dan CRUD postingan pada project Laravel Sanctum ini.
+Dokumentasi ini mencakup endpoint autentikasi, manajemen layanan paket laundry, data pelanggan, dan transaksi pesanan pada project Laravel Sanctum.
 
 ## URL Dasar
 
@@ -15,13 +15,13 @@ Content-Type: application/json
 
 ## Otentikasi
 
-Gunakan header `Authorization: Bearer <access_token>` pada endpoint yang membutuhkan autentikasi. Token didapatkan dari endpoint register atau login dan dicabut oleh endpoint logout.
+Gunakan header `Authorization: Bearer <access_token>` pada seluruh endpoint yang membutuhkan autentikasi. Token didapatkan dari endpoint register atau login dan dicabut oleh endpoint logout.
 
 ## 1. Registrasi
 
 ### `POST /api/register`
 
-Membuat akun baru dan mengembalikan personal access token.
+Mendaftarkan akun kasir/admin baru dan mengembalikan personal access token.
 
 #### Akses
 
@@ -32,7 +32,7 @@ Membuat akun baru dan mengembalikan personal access token.
 | Field | Tipe | Wajib | Aturan |
 |---|---|---:|---|
 | `name` | string | Ya | Maksimal 255 karakter |
-| `email` | string | Ya | Format email valid dan belum digunakan |
+| `email` | string | Ya | Format email valid dan belum terdaftar |
 | `password` | string | Ya | Minimal 8 karakter |
 
 #### Contoh permintaan
@@ -43,8 +43,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "name": "API Documentation User",
-  "email": "api-doc@example.com",
+  "name": "Kasir Utama",
+  "email": "kasir@laundry.com",
   "password": "password123"
 }
 ```
@@ -56,20 +56,20 @@ Status: `201 Created`
 ```json
 {
   "data": {
-    "name": "API Documentation User",
-    "email": "api-doc@example.com",
-    "updated_at": "2026-11-30T12:19:27.000000Z",
-    "created_at": "2026-11-30T12:19:27.000000Z",
-    "id": 3
+    "id": 1,
+    "name": "Kasir Utama",
+    "email": "kasir@laundry.com",
+    "created_at": "2026-11-30T12:00:00.000000Z",
+    "updated_at": "2026-11-30T12:00:00.000000Z"
   },
-  "access_token": "4|examplePlainTextToken",
+  "access_token": "1|laundrySanctumTokenExample",
   "token_type": "Bearer"
 }
 ```
 
 #### Respons gagal
 
-- `422 Unprocessable Content` apabila nama kosong, email tidak valid/sudah dipakai, atau password kurang dari 8 karakter.
+- `422 Unprocessable Content` apabila input tidak valid atau email sudah digunakan.
 
 ```json
 {
@@ -86,7 +86,7 @@ Status: `201 Created`
 
 ### `POST /api/login`
 
-Memvalidasi kredensial dan mengeluarkan personal access token baru.
+Memvalidasi kredensial kasir/admin dan mengeluarkan personal access token baru.
 
 #### Akses
 
@@ -107,7 +107,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "email": "api-doc@example.com",
+  "email": "kasir@laundry.com",
   "password": "password123"
 }
 ```
@@ -119,7 +119,7 @@ Status: `200 OK`
 ```json
 {
   "message": "Login berhasil.",
-  "access_token": "5|examplePlainTextToken",
+  "access_token": "2|laundrySanctumTokenExample",
   "token_type": "Bearer"
 }
 ```
@@ -134,13 +134,11 @@ Status: `200 OK`
 }
 ```
 
-- `422 Unprocessable Content` apabila email atau password tidak dikirim atau format email tidak valid.
-
 ## 3. Pengguna Saat Ini
 
 ### `GET /api/user`
 
-Mengembalikan data akun pemilik access token.
+Mengembalikan profil pengguna (kasir/admin) yang sedang login.
 
 #### Akses
 
@@ -151,8 +149,6 @@ Mengembalikan data akun pemilik access token.
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
-
-- **Parameter path/query/body:** Tidak ada
 
 #### Contoh permintaan
 
@@ -168,18 +164,18 @@ Status: `200 OK`
 
 ```json
 {
-  "id": 3,
-  "name": "API Documentation User",
-  "email": "api-doc@example.com",
+  "id": 1,
+  "name": "Kasir Utama",
+  "email": "kasir@laundry.com",
   "email_verified_at": null,
-  "created_at": "2026-11-30T12:19:27.000000Z",
-  "updated_at": "2026-11-30T12:19:27.000000Z"
+  "created_at": "2026-11-30T12:00:00.000000Z",
+  "updated_at": "2026-11-30T12:00:00.000000Z"
 }
 ```
 
 #### Respons gagal
 
-- `401 Unauthorized` apabila token tidak ada, tidak valid, atau sudah dicabut.
+- `401 Unauthorized` apabila token tidak ada atau tidak valid.
 
 ```json
 {
@@ -203,8 +199,6 @@ Accept: application/json
 Authorization: Bearer <access_token>
 ```
 
-- **Parameter path/query/body:** Tidak ada
-
 #### Contoh permintaan
 
 ```http
@@ -225,7 +219,7 @@ Status: `200 OK`
 
 #### Respons gagal
 
-- `401 Unauthorized` apabila token tidak ada atau sudah tidak valid.
+- `401 Unauthorized` apabila token tidak ada atau sudah dicabut.
 
 ```json
 {
@@ -233,13 +227,13 @@ Status: `200 OK`
 }
 ```
 
-## 5. Postingan
+## 5. Layanan Laundry
 
-### 5.1 Daftar Postingan
+### 5.1 Daftar Layanan
 
-#### `GET /api/posts`
+#### `GET /api/services`
 
-Mengambil semua postingan, diurutkan berdasarkan data terbaru.
+Mengambil semua daftar paket/jenis layanan laundry yang tersedia.
 
 ##### Akses
 
@@ -251,12 +245,10 @@ Accept: application/json
 Authorization: Bearer <access_token>
 ```
 
-- **Parameter path/query/body:** Tidak ada
-
 ##### Contoh permintaan
 
 ```http
-GET [http://127.0.0.1:8000/api/posts](http://127.0.0.1:8000/api/posts)
+GET [http://127.0.0.1:8000/api/services](http://127.0.0.1:8000/api/services)
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
@@ -269,6 +261,413 @@ Status: `200 OK`
 {
   "data": [
     {
-      "id": 3,
-      "title": "Post Dokumentasi API",
-      "content
+      "id": 1,
+      "name": "Cuci Komplit (Cuci + Setrika)",
+      "unit": "kg",
+      "price": 7000,
+      "estimated_days": 2,
+      "created_at": "2026-11-30T12:05:00.000000Z",
+      "updated_at": "2026-11-30T12:05:00.000000Z"
+    },
+    {
+      "id": 2,
+      "name": "Cuci Bed Cover Besar",
+      "unit": "pcs",
+      "price": 25000,
+      "estimated_days": 3,
+      "created_at": "2026-11-30T12:06:00.000000Z",
+      "updated_at": "2026-11-30T12:06:00.000000Z"
+    }
+  ],
+  "message": "Daftar Layanan Laundry",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `401 Unauthorized` apabila token tidak valid.
+
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+### 5.2 Detail Layanan
+
+#### `GET /api/services/{service}`
+
+Mengambil detail satu layanan laundry berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `service` (integer, ID layanan)
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/services/1](http://127.0.0.1:8000/api/services/1)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Cuci Komplit (Cuci + Setrika)",
+    "unit": "kg",
+    "price": 7000,
+    "estimated_days": 2,
+    "created_at": "2026-11-30T12:05:00.000000Z",
+    "updated_at": "2026-11-30T12:05:00.000000Z"
+  },
+  "message": "Detail Layanan Laundry",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID layanan tidak ditemukan.
+
+```json
+{
+  "message": "No query results for model [App\\Models\\Service] 999"
+}
+```
+
+### 5.3 Tambah Layanan
+
+#### `POST /api/services`
+
+Menambahkan jenis layanan laundry baru.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `name` | string | Ya | Nama layanan, maksimal 100 karakter |
+| `unit` | string | Ya | Satuan hitung (`kg` atau `pcs`) |
+| `price` | integer | Ya | Harga per satuan (minimal `0`) |
+| `estimated_days` | integer | Ya | Estimasi pengerjaan dalam hari (minimal `1`) |
+
+##### Contoh permintaan
+
+```http
+POST [http://127.0.0.1:8000/api/services](http://127.0.0.1:8000/api/services)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "name": "Cuci Express 6 Jam",
+  "unit": "kg",
+  "price": 15000,
+  "estimated_days": 1
+}
+```
+
+##### Respons sukses
+
+Status: `201 Created`
+
+```json
+{
+  "data": {
+    "id": 3,
+    "name": "Cuci Express 6 Jam",
+    "unit": "kg",
+    "price": 15000,
+    "estimated_days": 1,
+    "created_at": "2026-11-30T12:10:00.000000Z",
+    "updated_at": "2026-11-30T12:10:00.000000Z"
+  },
+  "message": "Berhasil Menambahkan Layanan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `422 Unprocessable Content` apabila field wajib kosong atau format salah.
+
+```json
+{
+  "message": "The price field must be an integer.",
+  "errors": {
+    "price": [
+      "The price field must be an integer."
+    ]
+  }
+}
+```
+
+### 5.4 Ubah Layanan
+
+#### `PUT / PATCH /api/services/{service}`
+
+Memperbarui data layanan laundry berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `service` (integer, ID layanan)
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `name` | string | Ya | Maksimal 100 karakter |
+| `unit` | string | Ya | `kg` atau `pcs` |
+| `price` | integer | Ya | Minimal `0` |
+| `estimated_days` | integer | Ya | Minimal `1` |
+
+##### Contoh permintaan
+
+```http
+PATCH [http://127.0.0.1:8000/api/services/3](http://127.0.0.1:8000/api/services/3)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "name": "Cuci Express Kilat",
+  "unit": "kg",
+  "price": 18000,
+  "estimated_days": 1
+}
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 3,
+    "name": "Cuci Express Kilat",
+    "unit": "kg",
+    "price": 18000,
+    "estimated_days": 1,
+    "created_at": "2026-11-30T12:10:00.000000Z",
+    "updated_at": "2026-11-30T12:15:00.000000Z"
+  },
+  "message": "Berhasil Mengubah Layanan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID layanan tidak ditemukan.
+- `422 Unprocessable Content` apabila validasi input gagal.
+
+### 5.5 Hapus Layanan
+
+#### `DELETE /api/services/{service}`
+
+Menghapus layanan laundry berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `service` (integer, ID layanan)
+
+##### Contoh permintaan
+
+```http
+DELETE [http://127.0.0.1:8000/api/services/3](http://127.0.0.1:8000/api/services/3)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [],
+  "message": "Berhasil Menghapus Layanan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID layanan tidak ditemukan.
+
+## 6. Pelanggan
+
+### 6.1 Daftar Pelanggan
+
+#### `GET /api/customers`
+
+Mengambil seluruh data pelanggan laundry.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/customers](http://127.0.0.1:8000/api/customers)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Budi Santoso",
+      "phone": "081234567890",
+      "address": "Jl. Merdeka No. 12, Palembang",
+      "created_at": "2026-11-30T12:20:00.000000Z",
+      "updated_at": "2026-11-30T12:20:00.000000Z"
+    }
+  ],
+  "message": "Daftar Pelanggan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `401 Unauthorized` apabila token tidak valid.
+
+### 6.2 Detail Pelanggan
+
+#### `GET /api/customers/{customer}`
+
+Mengambil detail data satu pelanggan berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `customer` (integer, ID pelanggan)
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/customers/1](http://127.0.0.1:8000/api/customers/1)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Budi Santoso",
+    "phone": "081234567890",
+    "address": "Jl. Merdeka No. 12, Palembang",
+    "created_at": "2026-11-30T12:20:00.000000Z",
+    "updated_at": "2026-11-30T12:20:00.000000Z"
+  },
+  "message": "Detail Pelanggan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila pelanggan tidak ditemukan.
+
+### 6.3 Tambah Pelanggan
+
+#### `POST /api/customers`
+
+Mendaftarkan data pelanggan baru.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `name` | string | Ya | Maksimal 150 karakter |
+| `phone` | string | Ya | Nomor WhatsApp/HP valid, maksimal 20 karakter |
+| `address` | string | Tidak | Alamat lengkap pelanggan |
+
+##### Contoh permintaan
+
+```http
+POST [http://127.0.0.1:8000/api/customers](http://127.0.0.1:8000/api/customers)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "name": "Siti Aminah",
+  "phone": "089876543210",
+  "address": "Jl. Sudirman No. 45, Palembang"
+}
+```
+
+##### Respons sukses
+
+Status: `201 Created`
+
+```json
+{
+  "data": {
+    "id": 2,
+    "name": "Siti Aminah",
+    "phone": "089876543210",
+    "address": "Jl. Sudirman No. 45, Palembang",
+    "created_at": "2026-11-30T12:25:00.000000Z",
+    "updated_at": "2026-11-30T12:25:00.000000Z"
+  },
+  "message": "Berhasil Menambahkan Pelanggan",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `422 Unprocessable Content` apabila `name` atau `phone` kosong.
+
+### 6.4 Ubah Pelanggan
+
+#### `PUT / PATCH /api/customers/{customer}`
+
+Memperbarui data pelanggan berdasarkan ID.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `customer` (integer, ID pelanggan)
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `name` | string | Ya | Maksimal 150 karakter |
+| `phone` | string | Ya | Maksimal 20 karakter |
+| `address` | string | Tidak | Alamat lengkap pelanggan |
+
+##### Contoh permintaan
+
+```http
+PATCH [http://127](http://127)
