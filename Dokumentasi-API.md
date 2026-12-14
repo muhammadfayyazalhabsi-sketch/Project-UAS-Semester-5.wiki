@@ -1,6 +1,6 @@
-# Dokumentasi API Sistem Laundry
+# Dokumentasi API SIGAP (Sistem Informasi Garda Akademik Prediktif)
 
-Dokumentasi ini mencakup endpoint autentikasi, manajemen layanan paket laundry, data pelanggan, dan transaksi pesanan pada project Laravel Sanctum.
+Dokumentasi ini mencakup endpoint autentikasi, manajemen data akademik mahasiswa (SIAKAD), prediksi dini risiko putus studi (*Drop Out*) berbasis Machine Learning dengan penjelasan faktor penyebab utama (**SHAP**), serta rekomendasi intervensi bagi dosen wali guna mendukung **SDGs Tujuan 4 (Target 4.3 dan 4.5)**.
 
 ## URL Dasar
 
@@ -21,7 +21,7 @@ Gunakan header `Authorization: Bearer <access_token>` pada seluruh endpoint yang
 
 ### `POST /api/register`
 
-Mendaftarkan akun kasir/admin baru dan mengembalikan personal access token.
+Mendaftarkan akun dosen wali atau admin akademik baru dan mengembalikan personal access token.
 
 #### Akses
 
@@ -43,8 +43,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "name": "Kasir Utama",
-  "email": "kasir@laundry.com",
+  "name": "Dr. Ahmad Fauzi, M.Kom.",
+  "email": "ahmad.fauzi@kampus.ac.id",
   "password": "password123"
 }
 ```
@@ -57,12 +57,12 @@ Status: `201 Created`
 {
   "data": {
     "id": 1,
-    "name": "Kasir Utama",
-    "email": "kasir@laundry.com",
-    "created_at": "2026-11-30T12:00:00.000000Z",
-    "updated_at": "2026-11-30T12:00:00.000000Z"
+    "name": "Dr. Ahmad Fauzi, M.Kom.",
+    "email": "ahmad.fauzi@kampus.ac.id",
+    "created_at": "2026-12-14T12:00:00.000000Z",
+    "updated_at": "2026-12-14T12:00:00.000000Z"
   },
-  "access_token": "1|laundrySanctumTokenExample",
+  "access_token": "1|sigapSanctumTokenExample",
   "token_type": "Bearer"
 }
 ```
@@ -86,7 +86,7 @@ Status: `201 Created`
 
 ### `POST /api/login`
 
-Memvalidasi kredensial kasir/admin dan mengeluarkan personal access token baru.
+Memvalidasi kredensial dosen wali/admin dan mengeluarkan personal access token baru.
 
 #### Akses
 
@@ -107,7 +107,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "email": "kasir@laundry.com",
+  "email": "ahmad.fauzi@kampus.ac.id",
   "password": "password123"
 }
 ```
@@ -119,7 +119,7 @@ Status: `200 OK`
 ```json
 {
   "message": "Login berhasil.",
-  "access_token": "2|laundrySanctumTokenExample",
+  "access_token": "2|sigapSanctumTokenExample",
   "token_type": "Bearer"
 }
 ```
@@ -138,7 +138,7 @@ Status: `200 OK`
 
 ### `GET /api/user`
 
-Mengembalikan profil pengguna (kasir/admin) yang sedang login.
+Mengembalikan profil dosen wali atau admin yang sedang login.
 
 #### Akses
 
@@ -165,11 +165,11 @@ Status: `200 OK`
 ```json
 {
   "id": 1,
-  "name": "Kasir Utama",
-  "email": "kasir@laundry.com",
+  "name": "Dr. Ahmad Fauzi, M.Kom.",
+  "email": "ahmad.fauzi@kampus.ac.id",
   "email_verified_at": null,
-  "created_at": "2026-11-30T12:00:00.000000Z",
-  "updated_at": "2026-11-30T12:00:00.000000Z"
+  "created_at": "2026-12-14T12:00:00.000000Z",
+  "updated_at": "2026-12-14T12:00:00.000000Z"
 }
 ```
 
@@ -227,28 +227,22 @@ Status: `200 OK`
 }
 ```
 
-## 5. Layanan Laundry
+## 5. Data Mahasiswa (SIAKAD)
 
-### 5.1 Daftar Layanan
+### 5.1 Daftar Mahasiswa
 
-#### `GET /api/services`
+#### `GET /api/students`
 
-Mengambil semua daftar paket/jenis layanan laundry yang tersedia.
+Mengambil seluruh data mahasiswa beserta atribut demografi dan latar belakang akademik dari SIAKAD.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Header:**
-
-```http
-Accept: application/json
-Authorization: Bearer <access_token>
-```
 
 ##### Contoh permintaan
 
 ```http
-GET [http://127.0.0.1:8000/api/services](http://127.0.0.1:8000/api/services)
+GET [http://127.0.0.1:8000/api/students](http://127.0.0.1:8000/api/students)
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
@@ -262,24 +256,23 @@ Status: `200 OK`
   "data": [
     {
       "id": 1,
-      "name": "Cuci Komplit (Cuci + Setrika)",
-      "unit": "kg",
-      "price": 7000,
-      "estimated_days": 2,
-      "created_at": "2026-11-30T12:05:00.000000Z",
-      "updated_at": "2026-11-30T12:05:00.000000Z"
-    },
-    {
-      "id": 2,
-      "name": "Cuci Bed Cover Besar",
-      "unit": "pcs",
-      "price": 25000,
-      "estimated_days": 3,
-      "created_at": "2026-11-30T12:06:00.000000Z",
-      "updated_at": "2026-11-30T12:06:00.000000Z"
+      "nim": "21240004",
+      "name": "Rizky Pratama",
+      "marital_status": 1,
+      "application_mode": 17,
+      "application_order": 1,
+      "course": 9147,
+      "daytime_evening_attendance": 1,
+      "previous_qualification": 1,
+      "nacionality": 1,
+      "mothers_qualification": 19,
+      "fathers_qualification": 12,
+      "mothers_occupation": 5,
+      "created_at": "2026-12-14T12:05:00.000000Z",
+      "updated_at": "2026-12-14T12:05:00.000000Z"
     }
   ],
-  "message": "Daftar Layanan Laundry",
+  "message": "Daftar Data Mahasiswa",
   "status": true
 }
 ```
@@ -294,21 +287,21 @@ Status: `200 OK`
 }
 ```
 
-### 5.2 Detail Layanan
+### 5.2 Detail Mahasiswa
 
-#### `GET /api/services/{service}`
+#### `GET /api/students/{student}`
 
-Mengambil detail satu layanan laundry berdasarkan ID.
+Mengambil detail profil dan fitur dataset milik satu mahasiswa berdasarkan ID.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Path parameter:** `service` (integer, ID layanan)
+- **Path parameter:** `student` (integer, ID mahasiswa)
 
 ##### Contoh permintaan
 
 ```http
-GET [http://127.0.0.1:8000/api/services/1](http://127.0.0.1:8000/api/services/1)
+GET [http://127.0.0.1:8000/api/students/1](http://127.0.0.1:8000/api/students/1)
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
@@ -321,33 +314,41 @@ Status: `200 OK`
 {
   "data": {
     "id": 1,
-    "name": "Cuci Komplit (Cuci + Setrika)",
-    "unit": "kg",
-    "price": 7000,
-    "estimated_days": 2,
-    "created_at": "2026-11-30T12:05:00.000000Z",
-    "updated_at": "2026-11-30T12:05:00.000000Z"
+    "nim": "21240004",
+    "name": "Rizky Pratama",
+    "marital_status": 1,
+    "application_mode": 17,
+    "application_order": 1,
+    "course": 9147,
+    "daytime_evening_attendance": 1,
+    "previous_qualification": 1,
+    "nacionality": 1,
+    "mothers_qualification": 19,
+    "fathers_qualification": 12,
+    "mothers_occupation": 5,
+    "created_at": "2026-12-14T12:05:00.000000Z",
+    "updated_at": "2026-12-14T12:05:00.000000Z"
   },
-  "message": "Detail Layanan Laundry",
+  "message": "Detail Data Mahasiswa",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID layanan tidak ditemukan.
+- `404 Not Found` apabila ID mahasiswa tidak ditemukan.
 
 ```json
 {
-  "message": "No query results for model [App\\Models\\Service] 999"
+  "message": "No query results for model [App\\Models\\Student] 999"
 }
 ```
 
-### 5.3 Tambah Layanan
+### 5.3 Tambah Data Mahasiswa
 
-#### `POST /api/services`
+#### `POST /api/students`
 
-Menambahkan jenis layanan laundry baru.
+Menambahkan data mahasiswa baru dari SIAKAD sesuai struktur fitur model prediksi *Drop Out*.
 
 ##### Akses
 
@@ -356,24 +357,40 @@ Menambahkan jenis layanan laundry baru.
 
 | Field | Tipe | Wajib | Aturan |
 |---|---|---:|---|
-| `name` | string | Ya | Nama layanan, maksimal 100 karakter |
-| `unit` | string | Ya | Satuan hitung (`kg` atau `pcs`) |
-| `price` | integer | Ya | Harga per satuan (minimal `0`) |
-| `estimated_days` | integer | Ya | Estimasi pengerjaan dalam hari (minimal `1`) |
+| `nim` | string | Ya | Nomor Induk Mahasiswa unik, maksimal 20 karakter |
+| `name` | string | Ya | Nama lengkap mahasiswa, maksimal 150 karakter |
+| `marital_status` | integer | Ya | Kode status pernikahan (`1` = Lajang, `2` = Menikah, dll.) |
+| `application_mode` | integer | Ya | Kode jalur pendaftaran masuk perguruan tinggi |
+| `application_order` | integer | Ya | Urutan pilihan program studi (`0` sampai `9`) |
+| `course` | integer | Ya | Kode program studi |
+| `daytime_evening_attendance` | integer | Ya | Kelas perkuliahan (`1` = Pagi/Reguler, `0` = Malam) |
+| `previous_qualification` | integer | Ya | Kode pendidikan terakhir sebelum masuk kuliah |
+| `nacionality` | integer | Ya | Kode kewarganegaraan mahasiswa |
+| `mothers_qualification` | integer | Ya | Kode pendidikan terakhir ibu |
+| `fathers_qualification` | integer | Ya | Kode pendidikan terakhir ayah |
+| `mothers_occupation` | integer | Ya | Kode pekerjaan ibu |
 
 ##### Contoh permintaan
 
 ```http
-POST [http://127.0.0.1:8000/api/services](http://127.0.0.1:8000/api/services)
+POST [http://127.0.0.1:8000/api/students](http://127.0.0.1:8000/api/students)
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer <access_token>
 
 {
-  "name": "Cuci Express 6 Jam",
-  "unit": "kg",
-  "price": 15000,
-  "estimated_days": 1
+  "nim": "21240018",
+  "name": "Nadia Putri",
+  "marital_status": 1,
+  "application_mode": 1,
+  "application_order": 2,
+  "course": 9500,
+  "daytime_evening_attendance": 0,
+  "previous_qualification": 1,
+  "nacionality": 1,
+  "mothers_qualification": 37,
+  "fathers_qualification": 37,
+  "mothers_occupation": 9
 }
 ```
 
@@ -384,66 +401,75 @@ Status: `201 Created`
 ```json
 {
   "data": {
-    "id": 3,
-    "name": "Cuci Express 6 Jam",
-    "unit": "kg",
-    "price": 15000,
-    "estimated_days": 1,
-    "created_at": "2026-11-30T12:10:00.000000Z",
-    "updated_at": "2026-11-30T12:10:00.000000Z"
+    "id": 2,
+    "nim": "21240018",
+    "name": "Nadia Putri",
+    "marital_status": 1,
+    "application_mode": 1,
+    "application_order": 2,
+    "course": 9500,
+    "daytime_evening_attendance": 0,
+    "previous_qualification": 1,
+    "nacionality": 1,
+    "mothers_qualification": 37,
+    "fathers_qualification": 37,
+    "mothers_occupation": 9,
+    "created_at": "2026-12-14T12:10:00.000000Z",
+    "updated_at": "2026-12-14T12:10:00.000000Z"
   },
-  "message": "Berhasil Menambahkan Layanan",
+  "message": "Berhasil Menambahkan Data Mahasiswa",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `422 Unprocessable Content` apabila field wajib kosong atau format salah.
+- `422 Unprocessable Content` apabila NIM sudah terdaftar atau tipe data fitur tidak sesuai.
 
 ```json
 {
-  "message": "The price field must be an integer.",
+  "message": "The nim has already been taken.",
   "errors": {
-    "price": [
-      "The price field must be an integer."
+    "nim": [
+      "The nim has already been taken."
     ]
   }
 }
 ```
 
-### 5.4 Ubah Layanan
+### 5.4 Ubah Data Mahasiswa
 
-#### `PUT / PATCH /api/services/{service}`
+#### `PUT / PATCH /api/students/{student}`
 
-Memperbarui data layanan laundry berdasarkan ID.
+Memperbarui data akademik atau demografi mahasiswa berdasarkan ID.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Path parameter:** `service` (integer, ID layanan)
-- **Body:**
-
-| Field | Tipe | Wajib | Aturan |
-|---|---|---:|---|
-| `name` | string | Ya | Maksimal 100 karakter |
-| `unit` | string | Ya | `kg` atau `pcs` |
-| `price` | integer | Ya | Minimal `0` |
-| `estimated_days` | integer | Ya | Minimal `1` |
+- **Path parameter:** `student` (integer, ID mahasiswa)
+- **Body:** Menggunakan struktur field yang sama dengan endpoint tambah mahasiswa.
 
 ##### Contoh permintaan
 
 ```http
-PATCH [http://127.0.0.1:8000/api/services/3](http://127.0.0.1:8000/api/services/3)
+PATCH [http://127.0.0.1:8000/api/students/2](http://127.0.0.1:8000/api/students/2)
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer <access_token>
 
 {
-  "name": "Cuci Express Kilat",
-  "unit": "kg",
-  "price": 18000,
-  "estimated_days": 1
+  "nim": "21240018",
+  "name": "Nadia Putri Maharani",
+  "marital_status": 2,
+  "application_mode": 1,
+  "application_order": 2,
+  "course": 9500,
+  "daytime_evening_attendance": 0,
+  "previous_qualification": 1,
+  "nacionality": 1,
+  "mothers_qualification": 37,
+  "fathers_qualification": 37,
+  "mothers_occupation": 9
 }
 ```
 
@@ -454,39 +480,47 @@ Status: `200 OK`
 ```json
 {
   "data": {
-    "id": 3,
-    "name": "Cuci Express Kilat",
-    "unit": "kg",
-    "price": 18000,
-    "estimated_days": 1,
-    "created_at": "2026-11-30T12:10:00.000000Z",
-    "updated_at": "2026-11-30T12:15:00.000000Z"
+    "id": 2,
+    "nim": "21240018",
+    "name": "Nadia Putri Maharani",
+    "marital_status": 2,
+    "application_mode": 1,
+    "application_order": 2,
+    "course": 9500,
+    "daytime_evening_attendance": 0,
+    "previous_qualification": 1,
+    "nacionality": 1,
+    "mothers_qualification": 37,
+    "fathers_qualification": 37,
+    "mothers_occupation": 9,
+    "created_at": "2026-12-14T12:10:00.000000Z",
+    "updated_at": "2026-12-14T12:15:00.000000Z"
   },
-  "message": "Berhasil Mengubah Layanan",
+  "message": "Berhasil Mengubah Data Mahasiswa",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID layanan tidak ditemukan.
+- `404 Not Found` apabila ID mahasiswa tidak ditemukan.
 - `422 Unprocessable Content` apabila validasi input gagal.
 
-### 5.5 Hapus Layanan
+### 5.5 Hapus Data Mahasiswa
 
-#### `DELETE /api/services/{service}`
+#### `DELETE /api/students/{student}`
 
-Menghapus layanan laundry berdasarkan ID.
+Menghapus data mahasiswa berdasarkan ID.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Path parameter:** `service` (integer, ID layanan)
+- **Path parameter:** `student` (integer, ID mahasiswa)
 
 ##### Contoh permintaan
 
 ```http
-DELETE [http://127.0.0.1:8000/api/services/3](http://127.0.0.1:8000/api/services/3)
+DELETE [http://127.0.0.1:8000/api/students/2](http://127.0.0.1:8000/api/students/2)
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
@@ -498,107 +532,22 @@ Status: `200 OK`
 ```json
 {
   "data": [],
-  "message": "Berhasil Menghapus Layanan",
+  "message": "Berhasil Menghapus Data Mahasiswa",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID layanan tidak ditemukan.
+- `404 Not Found` apabila ID mahasiswa tidak ditemukan.
 
-## 6. Pelanggan
+## 6. Prediksi Risiko DO & Analisis SHAP
 
-### 6.1 Daftar Pelanggan
+### 6.1 Jalankan Prediksi Risiko DO
 
-#### `GET /api/customers`
+#### `POST /api/predictions`
 
-Mengambil seluruh data pelanggan laundry.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-
-##### Contoh permintaan
-
-```http
-GET [http://127.0.0.1:8000/api/customers](http://127.0.0.1:8000/api/customers)
-Accept: application/json
-Authorization: Bearer <access_token>
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "name": "Budi Santoso",
-      "phone": "081234567890",
-      "address": "Jl. Merdeka No. 12, Palembang",
-      "created_at": "2026-11-30T12:20:00.000000Z",
-      "updated_at": "2026-11-30T12:20:00.000000Z"
-    }
-  ],
-  "message": "Daftar Pelanggan",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `401 Unauthorized` apabila token tidak valid.
-
-### 6.2 Detail Pelanggan
-
-#### `GET /api/customers/{customer}`
-
-Mengambil detail data satu pelanggan berdasarkan ID.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-- **Path parameter:** `customer` (integer, ID pelanggan)
-
-##### Contoh permintaan
-
-```http
-GET [http://127.0.0.1:8000/api/customers/1](http://127.0.0.1:8000/api/customers/1)
-Accept: application/json
-Authorization: Bearer <access_token>
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": {
-    "id": 1,
-    "name": "Budi Santoso",
-    "phone": "081234567890",
-    "address": "Jl. Merdeka No. 12, Palembang",
-    "created_at": "2026-11-30T12:20:00.000000Z",
-    "updated_at": "2026-11-30T12:20:00.000000Z"
-  },
-  "message": "Detail Pelanggan",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `404 Not Found` apabila pelanggan tidak ditemukan.
-
-### 6.3 Tambah Pelanggan
-
-#### `POST /api/customers`
-
-Mendaftarkan data pelanggan baru.
+Mengirimkan 10 fitur utama mahasiswa ke layanan Machine Learning untuk menghitung probabilitas target **`Chance_DO`**, mengidentifikasi faktor penyebab utama menggunakan **SHAP (*SHapley Additive exPlanations*)**, serta menghasilkan rekomendasi intervensi bagi dosen wali.
 
 ##### Akses
 
@@ -607,22 +556,38 @@ Mendaftarkan data pelanggan baru.
 
 | Field | Tipe | Wajib | Aturan |
 |---|---|---:|---|
-| `name` | string | Ya | Maksimal 150 karakter |
-| `phone` | string | Ya | Nomor WhatsApp/HP valid, maksimal 20 karakter |
-| `address` | string | Tidak | Alamat lengkap pelanggan |
+| `student_id` | integer | Ya | Harus terdaftar pada tabel `students` |
+| `marital_status` | integer | Ya | Status pernikahan mahasiswa |
+| `application_mode` | integer | Ya | Jalur pendaftaran |
+| `application_order` | integer | Ya | Urutan pilihan prodi |
+| `course` | integer | Ya | Kode program studi |
+| `daytime_evening_attendance` | integer | Ya | Kehadiran kelas siang (`1`) atau malam (`0`) |
+| `previous_qualification` | integer | Ya | Kualifikasi pendidikan sebelumnya |
+| `nacionality` | integer | Ya | Kewarganegaraan |
+| `mothers_qualification` | integer | Ya | Kualifikasi pendidikan ibu |
+| `fathers_qualification` | integer | Ya | Kualifikasi pendidikan ayah |
+| `mothers_occupation` | integer | Ya | Pekerjaan ibu |
 
 ##### Contoh permintaan
 
 ```http
-POST [http://127.0.0.1:8000/api/customers](http://127.0.0.1:8000/api/customers)
+POST [http://127.0.0.1:8000/api/predictions](http://127.0.0.1:8000/api/predictions)
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer <access_token>
 
 {
-  "name": "Siti Aminah",
-  "phone": "089876543210",
-  "address": "Jl. Sudirman No. 45, Palembang"
+  "student_id": 2,
+  "marital_status": 2,
+  "application_mode": 1,
+  "application_order": 2,
+  "course": 9500,
+  "daytime_evening_attendance": 0,
+  "previous_qualification": 1,
+  "nacionality": 1,
+  "mothers_qualification": 37,
+  "fathers_qualification": 37,
+  "mothers_occupation": 9
 }
 ```
 
@@ -633,322 +598,305 @@ Status: `201 Created`
 ```json
 {
   "data": {
-    "id": 2,
-    "name": "Siti Aminah",
-    "phone": "089876543210",
-    "address": "Jl. Sudirman No. 45, Palembang",
-    "created_at": "2026-11-30T12:25:00.000000Z",
-    "updated_at": "2026-11-30T12:25:00.000000Z"
-  },
-  "message": "Berhasil Menambahkan Pelanggan",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `422 Unprocessable Content` apabila `name` atau `phone` kosong.
-
-### 6.4 Ubah Pelanggan
-
-#### `PUT / PATCH /api/customers/{customer}`
-
-Memperbarui data pelanggan berdasarkan ID.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-- **Path parameter:** `customer` (integer, ID pelanggan)
-- **Body:**
-
-| Field | Tipe | Wajib | Aturan |
-|---|---|---:|---|
-| `name` | string | Ya | Maksimal 150 karakter |
-| `phone` | string | Ya | Maksimal 20 karakter |
-| `address` | string | Tidak | Alamat lengkap pelanggan |
-
-##### Contoh permintaan
-
-```http
-PATCH [http://127.0.0.1:8000/api/customers/2](http://127.0.0.1:8000/api/customers/2)
-Accept: application/json
-Content-Type: application/json
-Authorization: Bearer <access_token>
-
-{
-  "name": "Siti Aminah",
-  "phone": "089876543211",
-  "address": "Jl. Veteran No. 10, Palembang"
-}
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": {
-    "id": 2,
-    "name": "Siti Aminah",
-    "phone": "089876543211",
-    "address": "Jl. Veteran No. 10, Palembang",
-    "created_at": "2026-11-30T12:25:00.000000Z",
-    "updated_at": "2026-11-30T12:28:00.000000Z"
-  },
-  "message": "Berhasil Mengubah Pelanggan",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `404 Not Found` apabila pelanggan tidak ditemukan.
-
-### 6.5 Hapus Pelanggan
-
-#### `DELETE /api/customers/{customer}`
-
-Menghapus data pelanggan berdasarkan ID.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-- **Path parameter:** `customer` (integer, ID pelanggan)
-
-##### Contoh permintaan
-
-```http
-DELETE [http://127.0.0.1:8000/api/customers/2](http://127.0.0.1:8000/api/customers/2)
-Accept: application/json
-Authorization: Bearer <access_token>
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": [],
-  "message": "Berhasil Menghapus Pelanggan",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `404 Not Found` apabila pelanggan tidak ditemukan.
-
-## 7. Transaksi Laundry
-
-### 7.1 Daftar Transaksi
-
-#### `GET /api/orders`
-
-Mengambil seluruh riwayat transaksi laundry diurutkan dari yang terbaru.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-
-##### Contoh permintaan
-
-```http
-GET [http://127.0.0.1:8000/api/orders](http://127.0.0.1:8000/api/orders)
-Accept: application/json
-Authorization: Bearer <access_token>
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": [
-    {
-      "id": 101,
-      "invoice_code": "INV-20261130-001",
-      "customer_id": 1,
-      "service_id": 1,
-      "weight_or_qty": 3.5,
-      "total_price": 24500,
-      "status": "proses",
-      "payment_status": "lunas",
-      "notes": "Pisahkan pakaian putih",
-      "created_at": "2026-11-30T12:30:00.000000Z",
-      "updated_at": "2026-11-30T12:30:00.000000Z"
-    }
-  ],
-  "message": "Daftar Transaksi Laundry",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `401 Unauthorized` apabila token tidak valid.
-
-### 7.2 Detail Transaksi
-
-#### `GET /api/orders/{order}`
-
-Mengambil detail satu transaksi beserta relasi pelanggan dan layanan.
-
-##### Akses
-
-- **Autentikasi:** Wajib
-- **Path parameter:** `order` (integer, ID transaksi)
-
-##### Contoh permintaan
-
-```http
-GET [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
-Accept: application/json
-Authorization: Bearer <access_token>
-```
-
-##### Respons sukses
-
-Status: `200 OK`
-
-```json
-{
-  "data": {
-    "id": 101,
-    "invoice_code": "INV-20261130-001",
-    "customer": {
-      "id": 1,
-      "name": "Budi Santoso",
-      "phone": "081234567890"
+    "id": 10,
+    "student_id": 2,
+    "target": {
+      "Chance_DO": 0.784,
+      "risk_percentage": "78.4%",
+      "risk_category": "Tinggi"
     },
-    "service": {
-      "id": 1,
-      "name": "Cuci Komplit (Cuci + Setrika)",
-      "unit": "kg",
-      "price": 7000
-    },
-    "weight_or_qty": 3.5,
-    "total_price": 24500,
-    "status": "proses",
-    "payment_status": "lunas",
-    "notes": "Pisahkan pakaian putih",
-    "created_at": "2026-11-30T12:30:00.000000Z",
-    "updated_at": "2026-11-30T12:30:00.000000Z"
+    "shap_explanation": [
+      {
+        "feature": "Daytime/evening attendance",
+        "value": 0,
+        "shap_value": 0.241,
+        "impact": "Meningkatkan risiko DO (Kelas malam)"
+      },
+      {
+        "feature": "Marital status",
+        "value": 2,
+        "shap_value": 0.165,
+        "impact": "Meningkatkan risiko DO (Sudah menikah)"
+      },
+      {
+        "feature": "Mother's qualification",
+        "value": 37,
+        "shap_value": 0.112,
+        "impact": "Meningkatkan risiko DO"
+      }
+    ],
+    "intervention_recommendations": [
+      "Jadwalkan sesi konseling akademik individu bersama dosen wali dalam 7 hari ke depan.",
+      "Tawarkan fleksibilitas bimbingan daring dan evaluasi beban SKS semester berjalan bagi mahasiswa kelas malam.",
+      "Informasikan program bantuan biaya pendidikan / beasiswa afirmasi sesuai indikator SDGs Target 4.3 dan 4.5."
+    ],
+    "created_at": "2026-12-14T12:20:00.000000Z"
   },
-  "message": "Detail Transaksi Laundry",
+  "message": "Prediksi Risiko Putus Studi Berhasil Dihitung",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID transaksi tidak ditemukan.
-
-### 7.3 Buat Transaksi Baru
-
-#### `POST /api/orders`
-
-Membuat pesanan laundry baru. Kode invoice (`invoice_code`) dan `total_price` dihitung otomatis oleh server (`weight_or_qty * service.price`).
-
-##### Akses
-
-- **Autentikasi:** Wajib
-- **Body:**
-
-| Field | Tipe | Wajib | Aturan |
-|---|---|---:|---|
-| `customer_id` | integer | Ya | Harus terdaftar di tabel `customers` |
-| `service_id` | integer | Ya | Harus terdaftar di tabel `services` |
-| `weight_or_qty` | number | Ya | Berat (kg) atau jumlah (pcs), minimal `0.1` |
-| `payment_status` | string | Ya | Hanya `belum_bayar` atau `lunas` |
-| `notes` | string | Tidak | Catatan khusus cucian |
-
-##### Contoh permintaan
-
-```http
-POST [http://127.0.0.1:8000/api/orders](http://127.0.0.1:8000/api/orders)
-Accept: application/json
-Content-Type: application/json
-Authorization: Bearer <access_token>
-
-{
-  "customer_id": 1,
-  "service_id": 1,
-  "weight_or_qty": 3.5,
-  "payment_status": "lunas",
-  "notes": "Pisahkan pakaian putih"
-}
-```
-
-##### Respons sukses
-
-Status: `201 Created`
+- `422 Unprocessable Content` apabila fitur input tidak lengkap atau bernilai non-numerik.
 
 ```json
 {
-  "data": {
-    "id": 101,
-    "invoice_code": "INV-20261130-001",
-    "customer_id": 1,
-    "service_id": 1,
-    "weight_or_qty": 3.5,
-    "total_price": 24500,
-    "status": "antrian",
-    "payment_status": "lunas",
-    "notes": "Pisahkan pakaian putih",
-    "created_at": "2026-11-30T12:30:00.000000Z",
-    "updated_at": "2026-11-30T12:30:00.000000Z"
-  },
-  "message": "Berhasil Membuat Transaksi Laundry",
-  "status": true
-}
-```
-
-##### Respons gagal
-
-- `422 Unprocessable Content` apabila `customer_id` atau `service_id` tidak ditemukan atau nilai `payment_status` tidak valid.
-
-```json
-{
-  "message": "The selected customer id is invalid.",
+  "message": "The daytime evening attendance field is required.",
   "errors": {
-    "customer_id": [
-      "The selected customer id is invalid."
+    "daytime_evening_attendance": [
+      "The daytime evening attendance field is required."
     ]
   }
 }
 ```
 
-### 7.4 Ubah Status & Pembayaran Transaksi
+### 6.2 Daftar Riwayat Prediksi
 
-#### `PUT / PATCH /api/orders/{order}`
+#### `GET /api/predictions`
 
-Memperbarui status pengerjaan cucian dan status pembayaran transaksi.
+Mengambil seluruh riwayat hasil prediksi risiko DO mahasiswa untuk pemantauan dosen wali.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Path parameter:** `order` (integer, ID transaksi)
-- **Body:**
-
-| Field | Tipe | Wajib | Aturan |
-|---|---|---:|---|
-| `status` | string | Ya | Hanya `antrian`, `proses`, `selesai`, atau `diambil` |
-| `payment_status` | string | Ya | Hanya `belum_bayar` atau `lunas` |
 
 ##### Contoh permintaan
 
 ```http
-PATCH [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
+GET [http://127.0.0.1:8000/api/predictions](http://127.0.0.1:8000/api/predictions)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": 10,
+      "student_id": 2,
+      "student_name": "Nadia Putri Maharani",
+      "nim": "21240018",
+      "chance_do": 0.784,
+      "risk_category": "Tinggi",
+      "top_shap_feature": "Daytime/evening attendance",
+      "created_at": "2026-12-14T12:20:00.000000Z"
+    }
+  ],
+  "message": "Daftar Riwayat Prediksi DO",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `401 Unauthorized` apabila token tidak valid.
+
+### 6.3 Detail Hasil Prediksi & SHAP
+
+#### `GET /api/predictions/{prediction}`
+
+Mengambil rincian skor `Chance_DO`, seluruh kontribusi fitur SHAP, dan daftar rekomendasi intervensi berdasarkan ID prediksi.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `prediction` (integer, ID prediksi)
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/predictions/10](http://127.0.0.1:8000/api/predictions/10)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": {
+    "id": 10,
+    "student_id": 2,
+    "target": {
+      "Chance_DO": 0.784,
+      "risk_percentage": "78.4%",
+      "risk_category": "Tinggi"
+    },
+    "shap_explanation": [
+      {
+        "feature": "Daytime/evening attendance",
+        "value": 0,
+        "shap_value": 0.241,
+        "impact": "Meningkatkan risiko DO (Kelas malam)"
+      },
+      {
+        "feature": "Marital status",
+        "value": 2,
+        "shap_value": 0.165,
+        "impact": "Meningkatkan risiko DO (Sudah menikah)"
+      }
+    ],
+    "intervention_recommendations": [
+      "Jadwalkan sesi konseling akademik individu bersama dosen wali dalam 7 hari ke depan.",
+      "Tawarkan fleksibilitas bimbingan daring dan evaluasi beban SKS semester berjalan bagi mahasiswa kelas malam."
+    ],
+    "created_at": "2026-12-14T12:20:00.000000Z"
+  },
+  "message": "Detail Hasil Prediksi dan Analisis SHAP",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `404 Not Found` apabila ID prediksi tidak ditemukan.
+
+## 7. Intervensi Dosen Wali
+
+### 7.1 Daftar Intervensi
+
+#### `GET /api/interventions`
+
+Mengambil seluruh catatan tindak lanjut intervensi yang dilakukan oleh dosen wali terhadap mahasiswa berisiko DO.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+
+##### Contoh permintaan
+
+```http
+GET [http://127.0.0.1:8000/api/interventions](http://127.0.0.1:8000/api/interventions)
+Accept: application/json
+Authorization: Bearer <access_token>
+```
+
+##### Respons sukses
+
+Status: `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": 5,
+      "prediction_id": 10,
+      "student_id": 2,
+      "advisor_id": 1,
+      "action_taken": "Konseling akademik tatap muka dan penyesuaian rencana studi",
+      "status": "berjalan",
+      "scheduled_date": "2026-12-18",
+      "created_at": "2026-12-14T12:30:00.000000Z",
+      "updated_at": "2026-12-14T12:30:00.000000Z"
+    }
+  ],
+  "message": "Daftar Intervensi Dosen Wali",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `401 Unauthorized` apabila token tidak valid.
+
+### 7.2 Catat Tindak Lanjut Intervensi
+
+#### `POST /api/interventions`
+
+Mencatat rencana atau pelaksanaan intervensi dosen wali berdasarkan hasil prediksi risiko DO.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `prediction_id` | integer | Ya | Harus terdaftar pada tabel `predictions` |
+| `student_id` | integer | Ya | Harus terdaftar pada tabel `students` |
+| `action_taken` | string | Ya | Deskripsi tindakan pendampingan dosen wali |
+| `status` | string | Ya | Hanya `dijadwalkan`, `berjalan`, atau `selesai` |
+| `scheduled_date` | string | Ya | Format tanggal `YYYY-MM-DD` |
+
+##### Contoh permintaan
+
+```http
+POST [http://127.0.0.1:8000/api/interventions](http://127.0.0.1:8000/api/interventions)
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer <access_token>
 
 {
-  "status": "selesai",
-  "payment_status": "lunas"
+  "prediction_id": 10,
+  "student_id": 2,
+  "action_taken": "Pendampingan akademik dan pengajuan beasiswa UKT",
+  "status": "dijadwalkan",
+  "scheduled_date": "2026-12-20"
+}
+```
+
+##### Respons sukses
+
+Status: `201 Created`
+
+```json
+{
+  "data": {
+    "id": 6,
+    "prediction_id": 10,
+    "student_id": 2,
+    "advisor_id": 1,
+    "action_taken": "Pendampingan akademik dan pengajuan beasiswa UKT",
+    "status": "dijadwalkan",
+    "scheduled_date": "2026-12-20",
+    "created_at": "2026-12-14T12:35:00.000000Z",
+    "updated_at": "2026-12-14T12:35:00.000000Z"
+  },
+  "message": "Berhasil Mencatat Intervensi Dosen Wali",
+  "status": true
+}
+```
+
+##### Respons gagal
+
+- `422 Unprocessable Content` apabila input tidak valid atau `status` tidak sesuai pilihan.
+
+### 7.3 Perbarui Status Intervensi
+
+#### `PUT / PATCH /api/interventions/{intervention}`
+
+Memperbarui progres status dan catatan hasil intervensi dosen wali.
+
+##### Akses
+
+- **Autentikasi:** Wajib
+- **Path parameter:** `intervention` (integer, ID intervensi)
+- **Body:**
+
+| Field | Tipe | Wajib | Aturan |
+|---|---|---:|---|
+| `action_taken` | string | Ya | Catatan pembaruan tindakan intervensi |
+| `status` | string | Ya | Hanya `dijadwalkan`, `berjalan`, atau `selesai` |
+
+##### Contoh permintaan
+
+```http
+PATCH [http://127.0.0.1:8000/api/interventions/6](http://127.0.0.1:8000/api/interventions/6)
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <access_token>
+
+{
+  "action_taken": "Mahasiswa telah mengikuti konseling dan berkas bantuan pendidikan disetujui",
+  "status": "selesai"
 }
 ```
 
@@ -959,43 +907,41 @@ Status: `200 OK`
 ```json
 {
   "data": {
-    "id": 101,
-    "invoice_code": "INV-20261130-001",
-    "customer_id": 1,
-    "service_id": 1,
-    "weight_or_qty": 3.5,
-    "total_price": 24500,
+    "id": 6,
+    "prediction_id": 10,
+    "student_id": 2,
+    "advisor_id": 1,
+    "action_taken": "Mahasiswa telah mengikuti konseling dan berkas bantuan pendidikan disetujui",
     "status": "selesai",
-    "payment_status": "lunas",
-    "notes": "Pisahkan pakaian putih",
-    "created_at": "2026-11-30T12:30:00.000000Z",
-    "updated_at": "2026-11-30T14:00:00.000000Z"
+    "scheduled_date": "2026-12-20",
+    "created_at": "2026-12-14T12:35:00.000000Z",
+    "updated_at": "2026-12-20T15:00:00.000000Z"
   },
-  "message": "Status Transaksi Berhasil Diperbarui",
+  "message": "Status Intervensi Berhasil Diperbarui",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID transaksi tidak ditemukan.
-- `422 Unprocessable Content` apabila nilai `status` atau `payment_status` tidak sesuai daftar pilihan.
+- `404 Not Found` apabila ID intervensi tidak ditemukan.
+- `422 Unprocessable Content` apabila validasi input gagal.
 
-### 7.5 Hapus Transaksi
+### 7.4 Hapus Intervensi
 
-#### `DELETE /api/orders/{order}`
+#### `DELETE /api/interventions/{intervention}`
 
-Menghapus data transaksi laundry berdasarkan ID.
+Menghapus catatan intervensi berdasarkan ID.
 
 ##### Akses
 
 - **Autentikasi:** Wajib
-- **Path parameter:** `order` (integer, ID transaksi)
+- **Path parameter:** `intervention` (integer, ID intervensi)
 
 ##### Contoh permintaan
 
 ```http
-DELETE [http://127.0.0.1:8000/api/orders/101](http://127.0.0.1:8000/api/orders/101)
+DELETE [http://127.0.0.1:8000/api/interventions/6](http://127.0.0.1:8000/api/interventions/6)
 Accept: application/json
 Authorization: Bearer <access_token>
 ```
@@ -1007,35 +953,32 @@ Status: `200 OK`
 ```json
 {
   "data": [],
-  "message": "Berhasil Menghapus Transaksi",
+  "message": "Berhasil Menghapus Catatan Intervensi",
   "status": true
 }
 ```
 
 ##### Respons gagal
 
-- `404 Not Found` apabila ID transaksi tidak ditemukan.
+- `404 Not Found` apabila ID intervensi tidak ditemukan.
 
 ## Ringkasan Titik Akhir
 
 | Method | Path | Fungsi | Autentikasi |
 |---|---|---|---|
-| `POST` | `/api/register` | Registrasi akun kasir/admin | Tidak |
-| `POST` | `/api/login` | Login dan mendapatkan token | Tidak |
+| `POST` | `/api/register` | Registrasi akun dosen wali/admin | Tidak |
+| `POST` | `/api/login` | Login dan mendapatkan access token | Tidak |
 | `GET` | `/api/user` | Menampilkan profil pengguna aktif | Ya |
 | `POST` | `/api/logout` | Mencabut token autentikasi | Ya |
-| `GET` | `/api/services` | Menampilkan daftar layanan laundry | Ya |
-| `GET` | `/api/services/{service}` | Menampilkan detail layanan laundry | Ya |
-| `POST` | `/api/services` | Menambahkan layanan laundry baru | Ya |
-| `PUT / PATCH` | `/api/services/{service}` | Mengubah data layanan laundry | Ya |
-| `DELETE` | `/api/services/{service}` | Menghapus layanan laundry | Ya |
-| `GET` | `/api/customers` | Menampilkan daftar pelanggan | Ya |
-| `GET` | `/api/customers/{customer}` | Menampilkan detail pelanggan | Ya |
-| `POST` | `/api/customers` | Menambahkan pelanggan baru | Ya |
-| `PUT / PATCH` | `/api/customers/{customer}` | Mengubah data pelanggan | Ya |
-| `DELETE` | `/api/customers/{customer}` | Menghapus data pelanggan | Ya |
-| `GET` | `/api/orders` | Menampilkan daftar transaksi laundry | Ya |
-| `GET` | `/api/orders/{order}` | Menampilkan detail transaksi laundry | Ya |
-| `POST` | `/api/orders` | Membuat transaksi laundry baru | Ya |
-| `PUT / PATCH` | `/api/orders/{order}` | Memperbarui status cucian & pembayaran | Ya |
-| `DELETE` | `/api/orders/{order}` | Menghapus transaksi laundry | Ya |
+| `GET` | `/api/students` | Menampilkan daftar data mahasiswa SIAKAD | Ya |
+| `GET` | `/api/students/{student}` | Menampilkan detail profil & fitur mahasiswa | Ya |
+| `POST` | `/api/students` | Menambahkan data mahasiswa baru | Ya |
+| `PUT / PATCH` | `/api/students/{student}` | Memperbarui data mahasiswa | Ya |
+| `DELETE` | `/api/students/{student}` | Menghapus data mahasiswa | Ya |
+| `POST` | `/api/predictions` | Menghitung skor `Chance_DO`, analisis SHAP & rekomendasi | Ya |
+| `GET` | `/api/predictions` | Menampilkan riwayat hasil prediksi risiko DO | Ya |
+| `GET` | `/api/predictions/{prediction}` | Menampilkan detail prediksi & faktor SHAP | Ya |
+| `GET` | `/api/interventions` | Menampilkan daftar intervensi dosen wali | Ya |
+| `POST` | `/api/interventions` | Mencatat tindak lanjut intervensi baru | Ya |
+| `PUT / PATCH` | `/api/interventions/{intervention}` | Memperbarui progres status intervensi | Ya |
+| `DELETE` | `/api/interventions/{intervention}` | Menghapus catatan intervensi | Ya |
